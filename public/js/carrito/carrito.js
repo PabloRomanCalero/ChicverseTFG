@@ -578,20 +578,22 @@ async function compraFinal(precioFinal,numeroCarrito,stockTotal){
                                     comprobar = await new Promise((resolve) => {
                                         form.addEventListener('submit', async (e) => {
                                             e.preventDefault();
-                                            const clientSecret = await fetch('https://api.stripe.com/v1/payment_intents', {
+                                            const respuestaPago = await fetch('/api/payments/intent', {
                                                 method: 'POST',
                                                 headers: {
-                                                    'Authorization': 'Bearer sk_test_51QLQyGHb4qcK0tmngr3DgsFrUgGjUQ0Gc4xkc3wAtHqtEnRVtMgcXxFsAiUiFU2xlEyeUi0PiOtRR53YxCy08l2y00J3SZXQkn',
-                                                    'Content-Type': 'application/x-www-form-urlencoded',
+                                                    'X-CSRF-TOKEN': token,
+                                                    'Content-Type': 'application/json',
+                                                    'Accept': 'application/json',
                                                 },
-                                                body: new URLSearchParams({
-                                                    'amount': (precioTotalFinal * 100),
-                                                    'currency': 'eur',
-                                                    'automatic_payment_methods[enabled]': 'true'
-                                                })
-                                            })
-                                                .then(response => response.json())
-                                                .then(data => data.client_secret);
+                                                body: JSON.stringify({ amount: precioTotalFinal }),
+                                            });
+
+                                            if (!respuestaPago.ok) {
+                                                document.querySelector('#messages').textContent = 'No se ha podido iniciar el pago. Inténtalo de nuevo.';
+                                                return;
+                                            }
+
+                                            const { client_secret: clientSecret } = await respuestaPago.json();
                             
                                             const { paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
                                                 payment_method: {

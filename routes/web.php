@@ -9,6 +9,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\mediaController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\Api\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -100,6 +101,9 @@ Route::get('/showOrders', [OrderController::class,'showOrders'])->name('showOrde
 
 Route::get('api/users/getUserIdLogged',[App\Http\Controllers\Api\UserController::class,'getUserIdLogged'])->middleware('api');
 
+
+//Pagos
+Route::post('api/payments/intent',[PaymentController::class,'createIntent'])->middleware('auth');
 
 //API RESOURCES
 Route::apiResource('api/users',App\Http\Controllers\Api\UserController::class)->middleware('api');
